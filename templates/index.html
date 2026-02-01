@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EchoSign – Sign to Speech</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+    background: #0f172a;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    text-align: center;
+    margin-top: 100px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 30px;
+    margin: 30px auto;
+    width: 350px;
+    border-radius: 12px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    background: #22c55e;
+    color: black;
+}
+
+button:hover {
+    background: #16a34a;
+}
+
+.subtitle {
+    opacity: 0.8;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🤟 EchoSign</h1>
+        <p class="subtitle">Real-time Sign Language Recognition</p>
+
+        <div class="card">
+            <h2 id="label">Waiting for sign...</h2>
+            <p id="confidence">Confidence: 0%</p>
+        </div>
+
+        <button onclick="startRecognition()">Start</button>
+        <button onclick="stopRecognition()">Stop</button>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        let intervalId = null;
+
+function startRecognition() {
+    if (intervalId) return;
+
+    intervalId = setInterval(async () => {
+        try {
+            const res = await fetch("/predict");
+            const data = await res.json();
+
+            document.getElementById("label").innerText =
+                data.label === "None" ? "No sign detected" : data.label;
+
+            document.getElementById("confidence").innerText =
+                `Confidence: ${data.confidence}%`;
+
+            // Optional: Text-to-Speech
+            if (data.label !== "None") {
+                speak(data.label);
+            }
+
+        } catch (err) {
+            console.error("Backend not reachable");
+        }
+    }, 700); // polling every 700ms
+}
+
+function stopRecognition() {
+    clearInterval(intervalId);
+    intervalId = null;
+}
+
+function speak(text) {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.lang = "en-US";
+
+    synth.speak(utterance);
+}
+
+    </script>
+</body>
+</html>

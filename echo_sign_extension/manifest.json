@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "EchoSign",
+  "version": "1.0",
+  "description": "Listener-side real-time sign language to speech",
+  "permissions": ["activeTab"],
+  "host_permissions": ["http://127.0.0.1:5000/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
